@@ -1,0 +1,77 @@
+# Local development. Ports are published on this machine only, without TLS.
+name: agent-soc
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: infrastructure/docker/backend.Dockerfile
+  image: agent-soc-backend:dev
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: agent_soc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run infrastructure/scripts/make_env.py}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agent_soc -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *backend
+    command: ["sh", "-c", "python -m app.cli migrate && python -m app.cli set-role-passwords"]
+    environment:
+      ASOC_MIGRATION_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres/agent_soc
+      ASOC_API_DB_PASSWORD: ${ASOC_API_DB_PASSWORD:?run infrastructure/scripts/make_env.py}
+      ASOC_WORKER_DB_PASSWORD: ${ASOC_WORKER_DB_PASSWORD:?run infrastructure/scripts/make_env.py}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    environment:
+      ASOC_DATABASE_URL: postgresql+psycopg://asoc_api:${ASOC_API_DB_PASSWORD}@postgres/agent_soc
+      ASOC_REDIS_URL: redis://redis:6379/0
+      ASOC_SECRET_KEY: ${ASOC_SECRET_KEY:?run infrastructure/scripts/make_env.py}
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    environment:
+      ASOC_DATABASE_URL: postgresql+psycopg://asoc_worker:${ASOC_WORKER_DB_PASSWORD}@postgres/agent_soc
+      ASOC_REDIS_URL: redis://redis:6379/0
+      ASOC_SECRET_KEY: ${ASOC_SECRET_KEY}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

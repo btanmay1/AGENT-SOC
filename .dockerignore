@@ -1,0 +1,8 @@
+*
+!pyproject.toml
+!uv.lock
+!contracts
+!backend
+**/tests
+**/__pycache__
+**/.pytest_cache

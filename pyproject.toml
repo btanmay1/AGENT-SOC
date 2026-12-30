@@ -1,0 +1,60 @@
+[project]
+name = "agent-soc-workspace"
+version = "0.0.0"
+description = "Workspace root. Not published."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["contracts", "backend"]
+
+[tool.uv.sources]
+agent-soc-contract = { workspace = true }
+agent-soc-backend = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "agent-soc-contract",
+  "agent-soc-backend",
+  "httpx2>=2.18,<3",
+  "import-linter>=2.18,<3",
+  "mypy>=2.5,<3",
+  "pytest>=9.2,<10",
+  "ruff>=0.17.8,<0.18",
+]
+
+[tool.ruff]
+line-length = 118
+target-version = "py312"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "SIM", "RUF", "PT", "DTZ", "T20"]
+ignore = ["B008", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S603", "S607", "S608", "PT018", "PT012"]
+"backend/app/cli.py" = ["T201"]
+"backend/alembic/**" = ["S608"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["contracts/src", "backend/app"]
+
+[tool.pytest.ini_options]
+testpaths = ["contracts/tests", "backend/tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+filterwarnings = ["error"]
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Layers"
+type = "layers"
+layers = ["app.main : app.worker : app.cli", "app.api", "app.workers", "app.services", "app.audit", "app.schemas", "app.models", "app.core"]
