@@ -8,19 +8,7 @@
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A([AI agent]) -->|events| API[FastAPI]
-    API --> R[Redact secrets]
-    R --> Q[(Redis Streams)]
-    Q --> W[Worker]
-    W --> P[(PostgreSQL<br/>separate per organisation)]
-    P --> L[Tamper-evident<br/>audit log]
-    P -.-> D[Detect threats]
-    D -.-> B[Block actions]
-    style D stroke-dasharray: 5 5
-    style B stroke-dasharray: 5 5
-```
+<p align="center"><img src="docs/diagrams/how-it-works.png" alt="How it works: AI agent, FastAPI, Redact secrets, Redis Streams, Worker, PostgreSQL separate per organisation, Tamper-evident audit log, Detect threats, Block actions" width="784"></p>
 
 Solid boxes work today. Dashed boxes are planned.
 
