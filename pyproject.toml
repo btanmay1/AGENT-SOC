@@ -9,16 +9,20 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["contracts", "backend"]
+members = ["contracts", "backend", "sdk/python", "simulator"]
 
 [tool.uv.sources]
 agent-soc-contract = { workspace = true }
 agent-soc-backend = { workspace = true }
+agent-soc-sdk = { workspace = true }
+agent-soc-simulator = { workspace = true }
 
 [dependency-groups]
 dev = [
   "agent-soc-contract",
   "agent-soc-backend",
+  "agent-soc-sdk[otel]",
+  "agent-soc-simulator",
   "httpx2>=2.18,<3",
   "import-linter>=2.18,<3",
   "mypy>=2.5,<3",
@@ -38,16 +42,18 @@ ignore = ["B008", "S311"]
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106", "S603", "S607", "S608", "PT018", "PT012"]
 "backend/app/cli.py" = ["T201"]
+"simulator/src/agent_soc_simulator/__main__.py" = ["T201"]
+"sdk/python/src/agent_soc/otel.py" = ["S105"]
 "backend/alembic/**" = ["S608"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
-files = ["contracts/src", "backend/app"]
+files = ["contracts/src", "backend/app", "sdk/python/src", "simulator/src"]
 
 [tool.pytest.ini_options]
-testpaths = ["contracts/tests", "backend/tests"]
+testpaths = ["contracts/tests", "sdk/python/tests", "simulator/tests", "backend/tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 filterwarnings = ["error"]
 

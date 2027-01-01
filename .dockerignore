@@ -3,6 +3,8 @@
 !uv.lock
 !contracts
 !backend
+!sdk/python/pyproject.toml
+!simulator/pyproject.toml
 **/tests
 **/__pycache__
 **/.pytest_cache

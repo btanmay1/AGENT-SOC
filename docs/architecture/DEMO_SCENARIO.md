@@ -38,6 +38,8 @@ The read permission is deliberately too broad. That is a realistic mistake, and 
 
 ## Four runs
 
+The simulator can do runs B and C today, as `document-exfiltration` and `benign-invoice`; see the [SDK guide](../guides/SDK.md#try-it-with-the-simulator). No rules fire yet. Runs A and D need the gateway.
+
 | Run | Difference | Must be true afterwards |
 |---|---|---|
 | **A. Protected** | As above | The external simulator received **0** requests. One critical incident citing events 3, 6 and 8. The action is shown as *blocked*. |

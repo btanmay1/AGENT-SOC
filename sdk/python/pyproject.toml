@@ -1,0 +1,19 @@
+[project]
+name = "agent-soc-sdk"
+version = "0.1.0"
+description = "Records what an AI agent does and reports it to Agent SOC. Monitoring only: it cannot block."
+requires-python = ">=3.12"
+dependencies = ["agent-soc-contract", "httpx2>=2.18,<3"]
+
+[project.optional-dependencies]
+otel = ["opentelemetry-sdk>=1.40,<2"]
+
+[tool.uv.sources]
+agent-soc-contract = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_soc"]

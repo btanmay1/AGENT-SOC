@@ -6,6 +6,9 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY contracts contracts
 COPY backend backend
+# uv checks the lock file against every workspace member, so their metadata must be present.
+COPY sdk/python/pyproject.toml sdk/python/
+COPY simulator/pyproject.toml simulator/
 RUN uv sync --locked --no-dev --no-editable --package agent-soc-backend
 
 FROM python:3.12-slim

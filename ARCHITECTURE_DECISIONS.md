@@ -73,3 +73,12 @@ Registering a name again creates a new version, and permissions are granted to o
 
 ### 24. A database error message is never logged
 PostgreSQL quotes row values in its messages. Logs keep the error type, SQLSTATE and stack. *Cost:* debugging sometimes needs a local reproduction.
+
+### 25. The SDK sends from a background thread
+Recording an event copies its values and returns. Redaction, validation and sending happen in one background thread. *Cost:* events still in memory are lost if the process is killed, and raw values exist in the agent's memory until redacted. Writing the buffer to disk was rejected, because it would put unredacted content in files.
+
+### 26. The SDK never guesses causes
+A tool call has a parent only if it happened inside another recorded call, or if the developer names one. The SDK does not assume that the latest model call led to it.
+
+### 27. The simulator uses rules in place of a model
+Results are repeatable and need no key or cost. *Cost:* it shows that the platform handles this attack, and says nothing about how often real models fall for it. Phase 9 measures that.

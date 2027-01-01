@@ -34,12 +34,12 @@ Also built: payload capture modes, content retention, rate limits and backpressu
 *Done when (all pass):* acceptance 9 and 10 pass; forged `reporter`, tenant and enforcement fields are rejected; duplicates store once; events survive a Redis outage; planted secrets appear in no table, log or response; migrations run up and down on an empty database.
 
 ### Phase 2: SDK and simulator
-- [ ] SDK client: buffer, batching, retry, redaction
-- [ ] Decorators and context managers, sync and async
-- [ ] OpenTelemetry import with the versioned mapping
-- [ ] Simulated file system, internal and external HTTP hosts, scripted agents
+- [x] SDK client: buffer, batching, retry, redaction
+- [x] Decorators and context managers, sync and async
+- [x] OpenTelemetry import with the versioned mapping
+- [x] Simulated file system, internal and external HTTP hosts, scripted agents
 
-*Done when:* the simulated agent's full event sequence is stored correctly; the SDK never raises into the agent; killing the API mid-run loses no buffered events within the buffer limit.
+*Done when (all pass):* the simulated agent's full event sequence is stored correctly; the SDK never raises into the agent; killing the API mid-run loses no buffered events within the buffer limit.
 
 ### Phase 3: Detection and risk
 - [ ] Rule engine and the five rules, matching the reference definitions

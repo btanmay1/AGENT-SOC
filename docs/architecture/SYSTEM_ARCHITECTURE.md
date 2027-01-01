@@ -1,6 +1,6 @@
 # System architecture
 
-Status: approved on 2026-12-30. Built so far: ingestion, registry, sign-in, worker and audit writing (Phase 1). [Implementation status](../../IMPLEMENTATION_STATUS.md) is the current list.
+Status: approved on 2026-12-30. Built so far: ingestion, registry, sign-in, worker and audit writing (Phase 1), and the SDK (Phase 2). [Implementation status](../../IMPLEMENTATION_STATUS.md) is the current list.
 
 Related: [database](DATABASE_DESIGN.md) · [telemetry contract](TELEMETRY_SCHEMA.md) · [detection rules](DETECTION_RULES.md) · [threat model](THREAT_MODEL.md) · [demonstration](DEMO_SCENARIO.md) · [roadmap](../ROADMAP.md) · [decisions](../../ARCHITECTURE_DECISIONS.md)
 

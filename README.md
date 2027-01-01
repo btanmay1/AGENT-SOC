@@ -2,7 +2,7 @@
 
 A security operations and runtime protection platform for autonomous AI agents. It is planned to observe what agents do, detect harmful behaviour, investigate it with evidence, and stop dangerous actions before they run.
 
-> **Status: early development.** The backend foundation works: agents can be registered and can send events, which are redacted, stored and kept apart per organisation. Nothing is detected or blocked yet. See [implementation status](IMPLEMENTATION_STATUS.md).
+> **Status: early development.** The backend foundation works: agents can be registered and can send events, which are redacted, stored and kept apart per organisation. A Python SDK records what an agent does. Nothing is detected or blocked yet. See [implementation status](IMPLEMENTATION_STATUS.md).
 
 ## Read in this order
 
@@ -22,6 +22,8 @@ docker compose up --build --detach --wait api worker
 ```
 
 This setup is for local use: it has no TLS and listens on this machine only.
+
+To connect an agent, see the [SDK guide](docs/guides/SDK.md).
 
 ## Develop
 

@@ -27,6 +27,8 @@ CI runs the same checks and starts the Docker Compose stack.
 | Path | Content |
 |---|---|
 | `contracts/` | Event contract, canonical hashing, redaction. Shared with the SDK. |
+| `sdk/python/` | The SDK |
+| `simulator/` | Scripted agents, simulated tools and network |
 | `backend/app/core` | Settings, database and tenant context, logging, tokens, rate limits |
 | `backend/app/models` | ORM models |
 | `backend/app/audit` | Hash chain |
@@ -39,6 +41,7 @@ Imports go downwards only: `api`, `workers`, `services`, `audit`, `schemas`, `mo
 
 ## Rules that are easy to break
 
+- **The SDK** must never raise into the agent, block it, or log its content. Public recording methods use `@_quiet`.
 - **Tenant queries** run inside `Database.tenant_tx`. Without it, row-level security returns no rows.
 - **Migrations** are written by hand. A new tenant table needs forced row-level security, a policy, grants and composite foreign keys. Change the ORM model too; a test compares them.
 - **Never log or return** submitted values, event content or exception messages. Log exceptions with `exc_info`; the formatter drops the message.

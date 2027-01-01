@@ -65,7 +65,7 @@ Error responses name the field and the reason. They never repeat the submitted v
 
 `content_hash` is SHA-256 over `canonical(event)` after server-side redaction. JCS follows JavaScript number rules, so integers beyond ±(2^53−1) are refused. Tools must pass such values as strings.
 
-The SDK, built in Phase 2, retries on network errors, `429` and `5xx` with exponential backoff and jitter. Retries are safe because `event_id` is created once, on capture. Its buffer is bounded: when full, it drops the oldest non-security event and counts the drop, and the count is reported. SDK failures never raise into the agent. That is acceptable only because the SDK is monitoring; the gateway behaves the opposite way.
+The [SDK](../guides/SDK.md) retries on network errors and on every status that could change, with exponential backoff and jitter. Retries are safe because `event_id` is created once, on capture. Its buffer is bounded: when full, it drops the oldest model call, or the oldest event if there is none, and counts it. The missing `sequence` numbers show the loss on the server. SDK failures never raise into the agent. That is acceptable only because the SDK is monitoring; the gateway behaves the opposite way.
 
 ## Redaction and retention
 
@@ -84,13 +84,14 @@ The [GenAI conventions](https://github.com/open-telemetry/semantic-conventions-g
 
 | OpenTelemetry | Agent SOC |
 |---|---|
-| `invoke_agent` span | `session.start`, `session.end` |
-| `chat` span | `model.invocation` |
+| `invoke_agent` span | `session.start`, `session.end`; nested runs belong to the outer session |
+| `chat`, `text_completion`, `generate_content` spans | `model.invocation`, without its text |
 | `execute_tool` span | `tool.call`, `tool.result` |
-| `gen_ai.conversation.id` | Used to derive `session_id` (UUIDv5 within the agent) |
-| `gen_ai.agent.id`, `gen_ai.agent.name` | Kept as a claim and compared with the credential's agent; never used as identity |
+| `gen_ai.conversation.id` | Used to derive `session_id` (UUIDv5 of the agent and conversation) |
+| `gen_ai.agent.name` | Part of the session's `task` text; never used as identity |
 | `gen_ai.tool.name`, `gen_ai.tool.call.id` | `tool_name`, `call_id` |
 | `gen_ai.tool.call.arguments`, `gen_ai.tool.call.result` | `arguments`, `output` (opt-in in OTel, and marked sensitive) |
+| `error.type`, span status | `error`, `status` |
 | `gen_ai.request.model`, `gen_ai.response.model` | `request_model`, `response_model` |
 | `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | `input_tokens`, `output_tokens` |
 
